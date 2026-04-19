@@ -1,0 +1,42 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() { return request.auth != null; }
+    function isOwner(clientId) { return isSignedIn() && request.auth.uid == clientId; }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+
+    match /users/{userId} {
+      // allow anyone to create their own profile setup initially for this demo
+      allow create: if isSignedIn() && request.auth.uid == userId;
+      allow read, update: if isSignedIn() && request.auth.uid == userId;
+    }
+
+    match /campaigns/{campaignId} {
+        allow read: if isOwner(existing().clientId);
+        // Admin only writes in production. Disabling writes here for clients.
+        allow write: if false; 
+    }
+
+    match /moodboards/{moodboardId} {
+        allow read: if isOwner(existing().clientId);
+        allow write: if false;
+    }
+
+    match /talents/{talentId} {
+        allow read: if isOwner(existing().clientId);
+        allow write: if false;
+    }
+
+    match /assets/{assetId} {
+        allow read: if isOwner(existing().clientId);
+        // Clients can approve assets
+        allow update: if isOwner(existing().clientId) 
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+    }
+  }
+}

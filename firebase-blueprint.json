@@ -1,0 +1,90 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "A client user.",
+      "type": "object",
+      "properties": {
+        "role": { "type": "string", "enum": ["client", "admin"] },
+        "companyName": { "type": "string" }
+      },
+      "required": ["role", "companyName"]
+    },
+    "Campaign": {
+        "title": "Campaign",
+        "description": "An influencer marketing campaign for a specific client.",
+        "type": "object",
+        "properties": {
+            "clientId": { "type": "string" },
+            "name": { "type": "string" },
+            "status": { "type": "string", "enum": ["Strategy", "Sourcing", "Production", "Review", "Live"] },
+            "totalReach": { "type": "number" },
+            "avgTechScore": { "type": "number" },
+            "roiEstimate": { "type": "string" }
+        },
+        "required": ["clientId", "name", "status"]
+    },
+    "MoodboardImage": {
+        "title": "Moodboard Image",
+        "description": "An AI generated moodboard image for a campaign.",
+        "type": "object",
+        "properties": {
+            "campaignId": { "type": "string" },
+            "clientId": { "type": "string" },
+            "url": { "type": "string" },
+            "label": { "type": "string" }
+        },
+        "required": ["campaignId", "clientId", "url", "label"]
+    },
+    "Talent": {
+        "title": "Talent",
+        "description": "An influencer assigned to a campaign.",
+        "type": "object",
+        "properties": {
+            "campaignId": { "type": "string" },
+            "clientId": { "type": "string" },
+            "name": { "type": "string" },
+            "handle": { "type": "string" },
+            "engagementRate": { "type": "string" },
+            "techScore": { "type": "number" },
+            "avatarUrl": { "type": "string" }
+        },
+        "required": ["campaignId", "clientId", "name", "handle", "techScore"]
+    },
+    "Asset": {
+        "title": "Asset",
+        "description": "A final video deliverable for a campaign.",
+        "type": "object",
+        "properties": {
+            "campaignId": { "type": "string" },
+            "clientId": { "type": "string" },
+            "title": { "type": "string" },
+            "status": { "type": "string", "enum": ["Pending", "Approved"] },
+            "url": { "type": "string" }
+        },
+        "required": ["campaignId", "clientId", "title", "status"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+        "schema": "User",
+        "description": "Client or Admin profile."
+    },
+    "/campaigns/{campaignId}": {
+        "schema": "Campaign",
+        "description": "High level campaign details for a client."
+    },
+    "/moodboards/{moodboardId}": {
+        "schema": "MoodboardImage",
+        "description": "AI generated moodboard images."
+    },
+    "/talents/{talentId}": {
+        "schema": "Talent",
+        "description": "Influencers on a campaign."
+    },
+    "/assets/{assetId}": {
+        "schema": "Asset",
+        "description": "Final video deliverables."
+    }
+  }
+}
